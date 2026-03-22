@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Cost Calculator — Buy vs Make</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF6EF;
+    --espresso: #2C1A0E;
+    --roast: #6B3A2A;
+    --caramel: #C8864A;
+    --steam: #E8DDD0;
+    --foam: #F5EDE0;
+    --green: #3A6B45;
+    --red: #8B2E2E;
+    --green-bg: #EAF4EC;
+    --red-bg: #F9ECEC;
+    --shadow: 0 4px 32px rgba(44,26,14,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--espresso);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  header {
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 60% 0%, #6B3A2A55 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-beans {
+    font-size: 2.8rem;
+    margin-bottom: 1rem;
+    display: block;
+    animation: steam 3s ease-in-out infinite;
+  }
+  @keyframes steam {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+  }
+  header h1 span { color: var(--caramel); }
+  header p {
+    font-size: 1.05rem;
+    font-weight: 300;
+    opacity: 0.75;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 680px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--steam);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--steam);
+  }
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--foam);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--espresso);
+  }
+  .card-sub {
+    font-size: 0.75rem;
+    color: var(--roast);
+    margin-top: 1px;
+    font-weight: 400;
+  }
+
+  /* FIELDS */
+  .field {
+    margin-bottom: 1rem;
+  }
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--roast);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .field-row input,
+  .field-row select,
+  .field select,
+  .field input {
+    flex: 1;
+    background: var(--foam);
+    border: 1.5px solid var(--steam);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--espresso);
+    transition: border-color 0.2s;
+    outline: none;
+    width: 100%;
+  }
+  .field-row input:focus,
+  .field-row select:focus,
+  .field select:focus,
+  .field input:focus {
+    border-color: var(--caramel);
+    background: white;
+  }
+  .field input[type=number].red-input {
+    border-color: #C8864A;
+    background: #FEF8F1;
+    font-weight: 500;
+  }
+  .field-row .unit {
+    font-size: 0.8rem;
+    color: var(--roast);
+    white-space: nowrap;
+    min-width: 32px;
+    font-weight: 500;
+  }
+
+  /* RESULTS */
+  .results-card {
+    background: var(--espresso);
+    color: var(--cream);
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 8px 40px rgba(44,26,14,0.2);
+  }
+  .results-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--caramel);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .results-meta {
+    font-size: 0.82rem;
+    opacity: 0.6;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+  .scenario {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.06);
+    transition: background 0.2s;
+  }
+  .scenario.best { background: rgba(58,107,69,0.35); }
+  .scenario.worst { background: rgba(139,46,46,0.30); }
+  .scenario-name { font-size: 0.9rem; font-weight: 400; opacity: 0.9; }
+  .scenario-costs { text-align: right; }
+  .scenario-annual { font-size: 1.05rem; font-weight: 500; }
+  .scenario-per { font-size: 0.75rem; opacity: 0.55; }
+  .badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-left: 8px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .badge-best { background: rgba(58,107,69,0.5); color: #90EE90; }
+  .badge-worst { background: rgba(139,46,46,0.5); color: #FFB3B3; }
+
+  .savings-banner {
+    margin-top: 1.25rem;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(200,134,74,0.18);
+    border: 1px solid rgba(200,134,74,0.35);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .savings-banner strong { color: var(--caramel); font-size: 1.1rem; }
+
+  /* DIVIDER */
+  .section-divider {
+    text-align: center;
+    margin: 2rem 0 1.5rem;
+    position: relative;
+  }
+  .section-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--steam);
+  }
+  .section-divider span {
+    position: relative;
+    background: var(--cream);
+    padding: 0 1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--roast);
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.8rem;
+    color: var(--roast);
+    opacity: 0.6;
+    border-top: 1px solid var(--steam);
+  }
+
+  /* Responsive tweaks */
+  @media (max-width: 480px) {
+    .card { padding: 1.25rem; }
+    .results-card { padding: 1.25rem; }
+    header { padding: 2.5rem 1.25rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-beans">☕</span>
+  <h1>Buy vs <span>Make</span><br>Coffee Calculator</h1>
+  <p>Find out if your morning brew habit is actually costing you a fortune — or saving you one.</p>
+</header>
+
+<div class="container">
+
+  <!-- USAGE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📅</div>
+      <div>
+        <div class="card-title">Your coffee habits</div>
+        <div class="card-sub">How often do you drink coffee?</div>
+      </div>
+    </div>
+    <div class="grid" style="gap:1rem;">
+      <div class="field">
+        <label>Cups per day</label>
+        <div class="field-row">
+          <input type="number" id="servings" value="1" min="0.5" step="0.5" class="red-input">
+          <span class="unit">cups</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Days per week</label>
+        <div class="field-row">
+          <input type="number" id="days" value="5" min="1" max="7" step="1" class="red-input">
+          <span class="unit">days</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Your hourly rate</label>
+        <div class="field-row">
+          <input type="number" id="wage" value="60" min="0" step="5" class="red-input">
+          <span class="unit">$/hr</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span>Make at home</span></div>
+
+  <div class="grid">
+    <!-- BEANS CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🫘</div>
+        <div>
+          <div class="card-title">Coffee beans</div>
+          <div class="card-sub">8g per espresso serving</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Bean brand</label>
+        <select id="beans">
+          <option value="44">Lavazza Qualita Oro — $44/kg</option>
+          <option value="65">Campos Superior — $65/kg</option>
+          <option value="40">Grinders Rich Espresso — $40/kg</option>
+          <option value="34">Lazzio Aldi — $34/kg</option>
+          <option value="custom">Custom price…</option>
+        </select>
+      </div>
+      <div class="field" id="beanCustomRow" style="display:none">
+        <label>Custom bean price</label>
+        <div class="field-row">
+          <input type="number" id="beanCustom" value="50" min="1" class="red-input">
+          <span class="unit">$/kg</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Milk type</label>
+        <select id="milk">
+          <option value="0">No milk (black coffee)</option>
+          <option value="0.5">Cow's milk — $2/L</option>
+          <option value="0.75">Oat milk — $3/L</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- MACHINE CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">⚙️</div>
+        <div>
+          <div class="card-title">Coffee machine</div>
+          <div class="card-sub">Amortised over lifespan</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Machine model</label>
+        <select id="machine">
+          <option value="50">AeroPress (manual) — $50</option>
+          <option value="699">Breville Barista Express (auto) — $699</option>
+          <option value="1200" selected>De'Longhi Magnifica Plus (auto) — $1,200</option>
+          <option value="150">Breville Nespresso Essenza Mini (pod) — $150</option>
+          <option value="699b">Breville Barista Espresso (semi-auto) — $699</option>
+          <option value="custom">Custom price…</option>
+        </select>
+      </div>
+      <div class="field" id="machCustomRow" style="display:none">
+        <label>Custom machine price</label>
+        <div class="field-row">
+          <input type="number" id="machCustom" value="500" min="0" class="red-input">
+          <span class="unit">$</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Machine lifespan</label>
+        <div class="field-row">
+          <input type="number" id="lifespan" value="3" min="1" max="20" class="red-input">
+          <span class="unit">years</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Annual maintenance / descaling</label>
+        <div class="field-row">
+          <input type="number" id="maintenance" value="50" min="0" class="red-input">
+          <span class="unit">$/yr</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Time to make each coffee</label>
+        <div class="field-row">
+          <input type="number" id="makeTime" value="5" min="1" step="0.5" class="red-input">
+          <span class="unit">min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"><span>Buying out</span></div>
+
+  <div class="grid">
+    <!-- SERVO CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">⛽</div>
+        <div>
+          <div class="card-title">Servo / convenience store</div>
+          <div class="card-sub">7-Eleven, Coles Express etc.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Price per coffee</label>
+        <div class="field-row">
+          <input type="number" id="servoPrice" value="2.00" min="0" step="0.10" class="red-input">
+          <span class="unit">$/cup</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Distance to nearest servo</label>
+        <div class="field-row">
+          <input type="number" id="distance" value="3.5" min="0" step="0.5" class="red-input">
+          <span class="unit">km</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Fuel cost per km</label>
+        <div class="field-row">
+          <input type="number" id="fuelCost" value="0.325" min="0" step="0.025">
+          <span class="unit">$/km</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Travel time per coffee run</label>
+        <div class="field-row">
+          <input type="number" id="travelTimeServo" value="20" min="0" step="1" class="red-input">
+          <span class="unit">min</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAFE CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🏪</div>
+        <div>
+          <div class="card-title">Café / barista</div>
+          <div class="card-sub">Your local favourite</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Price per coffee (e.g. oat flat white)</label>
+        <div class="field-row">
+          <input type="number" id="cafePrice" value="6.40" min="0" step="0.10" class="red-input">
+          <span class="unit">$/cup</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Travel time per café visit</label>
+        <div class="field-row">
+          <input type="number" id="travelTimeCafe" value="15" min="0" step="1" class="red-input">
+          <span class="unit">min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-card">
+    <h2>📊 Annual cost comparison</h2>
+    <div class="results-meta" id="resultsMeta"></div>
+    <div id="scenariosOut"></div>
+    <div class="savings-banner" id="savingsBanner"></div>
+  </div>
+
+</div>
+
+<footer>
+  All calculations are estimates based on your inputs. Prices may vary. &nbsp;·&nbsp; Built with ☕ &amp; curiosity.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const n = id => parseFloat($(id).value) || 0;
+
+function beansPrice() {
+  const v = $('beans').value;
+  return v === 'custom' ? n('beanCustom') : parseFloat(v);
+}
+function machPrice() {
+  const v = $('machine').value;
+  if (v === 'custom') return n('machCustom');
+  return parseFloat(v.replace('b',''));
+}
+
+function fmt(val) {
+  return '$' + val.toLocaleString('en-AU', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+function fmtCup(val) {
+  return '$' + val.toFixed(2);
+}
+
+function calc() {
+  const servPerDay = n('servings');
+  const daysPerWeek = n('days');
+  const wage = n('wage');
+  const weeks = 52;
+  const totalServings = servPerDay * daysPerWeek * weeks;
+  const gramsPerServing = 8;
+
+  const beanPrice = beansPrice();
+  const beanCostPerServing = beanPrice * (gramsPerServing / 1000);
+
+  const machinePrice = machPrice();
+  const lifeYears = Math.max(n('lifespan'), 0.1);
+  const lifetimeServings = totalServings * lifeYears;
+  const machineCostPerServing = lifetimeServings > 0 ? machinePrice / lifetimeServings : 0;
+
+  const milkCost = parseFloat($('milk').value);
+  const maintenance = n('maintenance');
+  const makeTimeMins = n('makeTime');
+  const makeTimeCostPerServing = (makeTimeMins / 60) * wage;
+
+  const maint_per_serving = totalServings > 0 ? maintenance / totalServings : 0;
+  const makeCostPS_noTime = beanCostPerServing + machineCostPerServing + milkCost + maint_per_serving;
+  const makeCostPS_withTime = makeCostPS_noTime + makeTimeCostPerServing;
+  const makeAnnual_noTime = makeCostPS_noTime * totalServings;
+  const makeAnnual_withTime = makeCostPS_withTime * totalServings;
+
+  const cafePrice = n('cafePrice');
+  const servoPrice = n('servoPrice');
+  const distance = n('distance');
+  const fuelCost = n('fuelCost');
+  const travelTimeCafe = n('travelTimeCafe');
+  const travelTimeServo = n('travelTimeServo');
+
+  const fuelCostPerServing = distance * 2 * fuelCost;
+  const travelCostCafe = (travelTimeCafe / 60) * wage;
+  const travelCostServo = (travelTimeServo / 60) * wage;
+
+  const servoCostPS_noTime = servoPrice + fuelCostPerServing;
+  const servoCostPS_withTime = servoCostPS_noTime + travelCostServo;
+  const servoAnnual_noTime = servoCostPS_noTime * totalServings;
+  const servoAnnual_withTime = servoCostPS_withTime * totalServings;
+
+  const cafeCostPS_noTime = cafePrice;
+  const cafeCostPS_withTime = cafePrice + travelCostCafe;
+  const cafeAnnual_noTime = cafeCostPS_noTime * totalServings;
+  const cafeAnnual_withTime = cafeCostPS_withTime * totalServings;
+
+  const scenarios = [
+    { name: 'Make at home', detail: 'coffee costs only', cost: makeAnnual_noTime, ps: makeCostPS_noTime },
+    { name: 'Make at home', detail: 'including your time', cost: makeAnnual_withTime, ps: makeCostPS_withTime },
+    { name: 'Servo / convenience', detail: 'coffee + fuel', cost: servoAnnual_noTime, ps: servoCostPS_noTime },
+    { name: 'Servo / convenience', detail: 'including travel time', cost: servoAnnual_withTime, ps: servoCostPS_withTime },
+    { name: 'Café', detail: 'coffee price only', cost: cafeAnnual_noTime, ps: cafeCostPS_noTime },
+    { name: 'Café', detail: 'including travel time', cost: cafeAnnual_withTime, ps: cafeCostPS_withTime },
+  ];
+
+  const costs = scenarios.map(s => s.cost);
+  const minCost = Math.min(...costs);
+  const maxCost = Math.max(...costs);
+  const saving = maxCost - minCost;
+
+  $('resultsMeta').textContent = `Based on ${Math.round(totalServings)} servings per year (${servPerDay} cup${servPerDay!==1?'s':''} × ${daysPerWeek} days/week × 52 weeks)`;
+
+  let html = '';
+  scenarios.forEach(s => {
+    const isBest = Math.abs(s.cost - minCost) < 0.01;
+    const isWorst = Math.abs(s.cost - maxCost) < 0.01;
+    const cls = isBest ? 'scenario best' : isWorst ? 'scenario worst' : 'scenario';
+    const badge = isBest
+      ? '<span class="badge badge-best">cheapest</span>'
+      : isWorst ? '<span class="badge badge-worst">most expensive</span>' : '';
+    html += `<div class="${cls}">
+      <div class="scenario-name">${s.name} <span style="opacity:0.5;font-size:0.82rem;">— ${s.detail}</span>${badge}</div>
+      <div class="scenario-costs">
+        <div class="scenario-annual">${fmt(s.cost)}<span style="font-size:0.75rem;opacity:0.55;">/yr</span></div>
+        <div class="scenario-per">${fmtCup(s.ps)}/cup</div>
+      </div>
+    </div>`;
+  });
+  $('scenariosOut').innerHTML = html;
+
+  const bestScenario = scenarios.find(s => Math.abs(s.cost - minCost) < 0.01);
+  $('savingsBanner').innerHTML = `Choosing the cheapest option saves you <strong>${fmt(saving)}/year</strong> compared to the most expensive. That's ${fmt(saving/12)} every month.`;
+}
+
+$('beans').addEventListener('change', function() {
+  $('beanCustomRow').style.display = this.value === 'custom' ? 'block' : 'none';
+  calc();
+});
+$('machine').addEventListener('change', function() {
+  $('machCustomRow').style.display = this.value === 'custom' ? 'block' : 'none';
+  calc();
+});
+$('milk').addEventListener('change', calc);
+
+['servings','days','wage','beanCustom','machCustom','lifespan','maintenance','makeTime',
+ 'cafePrice','servoPrice','distance','fuelCost','travelTimeCafe','travelTimeServo'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('input', calc);
+});
+
+calc();
+</script>
+</body>
+</html>
